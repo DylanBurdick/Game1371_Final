@@ -12,7 +12,15 @@ public class Enemy : MonoBehaviour
     [SerializeField] private int damage = 10;
     [SerializeField] private int health = 1;
     [SerializeField] private GameObject coinPrefab;
-    private Transform target;
+    [SerializeField] private float coinSpawnOffset = 1.5f;
+    [SerializeField] private Transform target;
+    [SerializeField] private string targetTag = "Player";
+
+    void Start()
+    {
+        target = GameManager.GetInstance().GetPlayerTransform();
+        Debug.Log("My target is " + target);
+    }
 
     void Update()
     {
@@ -24,6 +32,9 @@ public class Enemy : MonoBehaviour
 
         // TODO: Make the enemy face the target.
         //       Hint: Transform has a method that turns an object to look at a position.
+        transform.rotation = Quaternion.LookRotation(target.position - transform.position, Vector3.up);
+        transform.Translate(Vector3.forward * 3 * Time.deltaTime);
+        
     }
 
     /// <summary>
@@ -40,6 +51,11 @@ public class Enemy : MonoBehaviour
     public void TakeHit(int amount)
     {
         // TODO: Lower health by amount and call Die() when it reaches zero or below.
+        health -= amount;
+        if (health <= 0)
+        {
+            Die();
+        }
     }
 
     /// <summary>
@@ -48,10 +64,17 @@ public class Enemy : MonoBehaviour
     private void Die()
     {
         // TODO: Spawn the coinPrefab where the enemy is, then destroy the enemy.
+        Instantiate(coinPrefab, transform.position + coinSpawnOffset * Vector3.up, transform.rotation);
+        Destroy(gameObject);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
         // TODO: When the enemy touches the player, deal damage to the player and destroy the enemy without dropping a coin.
+        if (collision.gameObject.CompareTag(targetTag))
+        {
+            ThirdPersonController player = collision.gameObject.GetComponent<ThirdPersonController>();
+            player.TakeDamage(damage);
+        }
     }
 }

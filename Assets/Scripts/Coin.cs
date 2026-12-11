@@ -8,10 +8,12 @@ public class Coin : MonoBehaviour
 {
     [SerializeField] private int value = 1;             
     [SerializeField] private float rotationSpeed = 120f; 
+    [SerializeField] private string pickupTag;
 
     void Update()
     {
         // TODO: Spin the coin around its y axis using the rotationSpeed variable.
+        transform.Rotate(Vector3.up * rotationSpeed * Time.deltaTime);
     }
 
     /// <summary>
@@ -20,6 +22,15 @@ public class Coin : MonoBehaviour
     public int GetValue()
     {
         // TODO: Return this coin's value instead of 0.
-        return 0;
+        return value;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if(other.CompareTag(pickupTag))
+        {
+            GameManager.GetInstance().AddScore(value);
+            Destroy(gameObject);
+        }
     }
 }

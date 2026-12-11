@@ -10,10 +10,13 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private int winScore = 50;
     [SerializeField] private float spawnInterval = 2f;
-    [SerializeField] private GameObject[] enemyPrefabs;
+    [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private Transform playerTransform;
+    [SerializeField] private GameObject coinPrefab;
+    [SerializeField] private float enemySpawnOffset = 1.5f;
 
-    private Transform[] spawnLocations;
+    [SerializeField] private Transform[] spawnLocations;
+    
     private int score = 0;
     private float spawnTimer = 0f;
     private bool isGameOver = false;
@@ -39,7 +42,17 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         // TODO: Fill spawnLocations with every spawn point in the scene.
+        //foreach (GameObject spawnPoint in )
         //       Hint: Finding objects by their tag gives you GameObjects, but spawnLocations holds Transforms.
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        if (playerObject != null)
+        {
+            playerTransform = playerObject.transform;
+        }
+
+        InvokeRepeating(nameof(SpawnEnemy), 0.0f, 2.0f);
+
+        
     }
 
     void Update()
@@ -54,8 +67,13 @@ public class GameManager : MonoBehaviour
     public void AddScore(int value)
     {
         // TODO: Add value to the score and log it.
-
+        score += value;
+        Debug.Log(score);
         // TODO: Call WinGame() when the score reaches winScore.
+        if (score >= winScore)
+        {
+            WinGame();
+        }
     }
 
     /// <summary>
@@ -65,7 +83,13 @@ public class GameManager : MonoBehaviour
     {
         // TODO: Spawn a random enemy from enemyPrefabs at a random spawn location.
         //       Hint: With ints, Random.Range never returns its max value, so the array's Length is safe to use.
-
+        if (!isGameOver)
+        {
+            int randomSpawnPointIndex = Random.Range(0, spawnLocations.Length);
+            Transform spawnPoint = spawnLocations[randomSpawnPointIndex];
+            Instantiate(enemyPrefab, spawnPoint.position + Vector3.up * enemySpawnOffset, spawnPoint.rotation);
+        }
+        
         // TODO: Set the new enemy's target to the player.
     }
 
@@ -75,11 +99,24 @@ public class GameManager : MonoBehaviour
     public void PlayerDied()
     {
         // TODO: End the game and log that the player lost.
+        isGameOver = true;
+        Debug.Log("You lose!");
     }
 
     private void WinGame()
     {
         // TODO: End the game and log that the player won.
+        isGameOver = true;
+        Debug.Log("You win!");
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        ThirdPersonController player = playerObject.GetComponent<ThirdPersonController>();
+        player.DisableActions();
+
+    }
+
+    public Transform GetPlayerTransform()
+    {
+        return playerTransform;
     }
 
     public int GetScore()
